@@ -1,0 +1,158 @@
+{
+  "task": 2,
+  "scenarios": {
+    "A_sustained_4h": {
+      "metrics": {
+        "tp": 83,
+        "fp": 0,
+        "tn": 237,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "cause_accuracy_on_tp": 1.0
+      },
+      "cause_counts": {
+        "none": 237,
+        "power": 80,
+        "thermal": 3
+      },
+      "threshold_validation": {
+        "matched": 83,
+        "util_threshold_abs_err": {
+          "mean": 0.098,
+          "p90": 0.223
+        },
+        "truth_util_median": 0.894,
+        "pred_util_median": 1.0
+      }
+    },
+    "B_diurnal_4h": {
+      "metrics": {
+        "tp": 71,
+        "fp": 0,
+        "tn": 240,
+        "fn": 9,
+        "precision": 1.0,
+        "recall": 0.887,
+        "cause_accuracy_on_tp": 1.0
+      },
+      "cause_counts": {
+        "none": 249,
+        "power": 71
+      },
+      "threshold_validation": {
+        "matched": 71,
+        "util_threshold_abs_err": {
+          "mean": 0.344,
+          "p90": 0.538
+        },
+        "truth_util_median": 0.505,
+        "pred_util_median": 0.89
+      }
+    },
+    "C_short_10min": {
+      "metrics": {
+        "tp": 80,
+        "fp": 0,
+        "tn": 240,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "cause_accuracy_on_tp": 1.0
+      },
+      "cause_counts": {
+        "none": 240,
+        "power": 80
+      },
+      "note": "10 分钟窗口内热惯性尚未把任何机器推过降频线,诊断器只能识别立即生效的功耗限电;热降频在遥测中根本不存在",
+      "actual_throttled_in_window": 80,
+      "thermal_in_window": 0
+    }
+  },
+  "examples": [
+    {
+      "server": "R1-03-S1",
+      "row": 1,
+      "fan_degraded": false,
+      "rack_capped": true,
+      "server_idx": 16,
+      "throttled": true,
+      "cause": "power",
+      "load_threshold": 1.0,
+      "freq_drop_pct": 30.6,
+      "temp_max_c": 45.9,
+      "power_max_w": 214.8,
+      "evidence": "高负载频率 2.50GHz vs 睿频 3.60GHz; 温度 45.1℃(峰值 45.9); 功耗 214W(std 0); 温频负相关 1.00"
+    },
+    {
+      "server": "R1-03-S2",
+      "row": 1,
+      "fan_degraded": false,
+      "rack_capped": true,
+      "server_idx": 17,
+      "throttled": true,
+      "cause": "power",
+      "load_threshold": 1.0,
+      "freq_drop_pct": 32.0,
+      "temp_max_c": 40.9,
+      "power_max_w": 176.5,
+      "evidence": "高负载频率 2.45GHz vs 睿频 3.60GHz; 温度 38.8℃(峰值 40.9); 功耗 176W(std 0); 温频负相关 1.00"
+    },
+    {
+      "server": "R1-03-S3",
+      "row": 1,
+      "fan_degraded": false,
+      "rack_capped": true,
+      "server_idx": 18,
+      "throttled": true,
+      "cause": "power",
+      "load_threshold": 1.0,
+      "freq_drop_pct": 32.0,
+      "temp_max_c": 40.1,
+      "power_max_w": 176.6,
+      "evidence": "高负载频率 2.45GHz vs 睿频 3.60GHz; 温度 38.0℃(峰值 40.1); 功耗 176W(std 0); 温频负相关 1.00"
+    },
+    {
+      "server": "R2-06-S5",
+      "row": 2,
+      "fan_degraded": true,
+      "rack_capped": false,
+      "server_idx": 108,
+      "throttled": true,
+      "cause": "thermal",
+      "load_threshold": 0.99,
+      "freq_drop_pct": 1.5,
+      "temp_max_c": 85.4,
+      "power_max_w": 457.6,
+      "evidence": "高负载频率 3.55GHz vs 睿频 3.60GHz; 温度 78.2℃(峰值 85.4); 功耗 456W(std 1); 温频负相关 1.00"
+    },
+    {
+      "server": "R2-06-S6",
+      "row": 2,
+      "fan_degraded": true,
+      "rack_capped": false,
+      "server_idx": 109,
+      "throttled": true,
+      "cause": "thermal",
+      "load_threshold": 0.98,
+      "freq_drop_pct": 1.9,
+      "temp_max_c": 85.6,
+      "power_max_w": 457.0,
+      "evidence": "高负载频率 3.53GHz vs 睿频 3.60GHz; 温度 78.8℃(峰值 85.6); 功耗 451W(std 4); 温频负相关 1.00"
+    },
+    {
+      "server": "R5-05-S5",
+      "row": 5,
+      "fan_degraded": true,
+      "rack_capped": false,
+      "server_idx": 292,
+      "throttled": true,
+      "cause": "thermal",
+      "load_threshold": 0.99,
+      "freq_drop_pct": 5.8,
+      "temp_max_c": 86.1,
+      "power_max_w": 383.7,
+      "evidence": "高负载频率 3.39GHz vs 睿频 3.60GHz; 温度 82.6℃(峰值 86.1); 功耗 383W(std 0); 温频负相关 1.00"
+    }
+  ]
+}

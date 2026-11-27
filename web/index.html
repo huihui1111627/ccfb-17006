@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数据中心降频容量模拟 · 机房平面图回放</title>
+<style>
+  :root { --bg:#0e1117; --panel:#161b22; --line:#2b323d; --txt:#d7dde5; --dim:#8b95a1; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt);
+         font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; font-size:13px; }
+  header { padding:12px 20px; border-bottom:1px solid var(--line);
+           display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  header h1 { font-size:16px; margin:0; font-weight:600; }
+  select, button { background:var(--panel); color:var(--txt); border:1px solid var(--line);
+           border-radius:6px; padding:6px 10px; font-size:13px; cursor:pointer; }
+  button:hover, select:hover { border-color:#4a5563; }
+  .layout { display:flex; gap:16px; padding:16px 20px; align-items:flex-start; flex-wrap:wrap; }
+  .canvas-wrap { background:var(--panel); border:1px solid var(--line); border-radius:10px;
+           padding:14px; position:relative; }
+  canvas { display:block; }
+  .side { width:300px; display:flex; flex-direction:column; gap:12px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .card h3 { margin:0 0 8px; font-size:13px; color:var(--dim); font-weight:600; }
+  .row { display:flex; justify-content:space-between; padding:3px 0; }
+  .row b { font-weight:600; }
+  .legend { display:flex; flex-direction:column; gap:6px; }
+  .legend .bar { height:10px; border-radius:3px;
+     background:linear-gradient(90deg,#2c7bb6,#00a6ca,#45b764,#dfc93a,#f47d2d,#d7191c); }
+  .legend .ticks { display:flex; justify-content:space-between; color:var(--dim); font-size:11px; }
+  .controls { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  input[type=range] { flex:1; min-width:200px; accent-color:#45b764; }
+  .metric-tabs { display:flex; gap:6px; }
+  .metric-tabs button.active { background:#243042; border-color:#4a7bb5; color:#cfe0ff; }
+  #tooltip { position:absolute; pointer-events:none; background:#0b0f14ee; border:1px solid #3a4450;
+           border-radius:8px; padding:9px 11px; font-size:12px; display:none; z-index:5;
+           min-width:190px; line-height:1.55; }
+  #tooltip .name { font-weight:700; font-size:13px; margin-bottom:3px; }
+  .pill { display:inline-block; padding:1px 7px; border-radius:10px; font-size:11px; }
+  .pill.thr-thermal { background:#5a2a1a; color:#ffb287; }
+  .pill.thr-power { background:#3a2a5a; color:#c9b2ff; }
+  .pill.thr-both { background:#5a1a3a; color:#ff9ec5; }
+  .pill.ok { background:#1d3a25; color:#88e0a0; }
+  .stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; }
+  .stat-grid .k { color:var(--dim); }
+  #status { color:var(--dim); }
+  canvas { cursor:crosshair; }
+</style>
+</head>
+<body>
+<header>
+  <h1>数据中心降频容量模拟 · 机房平面图</h1>
+  <select id="dataset">
+    <option value="viz_sustain">持续满载 3 小时(降频过程)</option>
+    <option value="viz_diurnal">4 小时真实流量(加权分流)</option>
+  </select>
+  <div class="metric-tabs">
+    <button data-metric="freq" class="active">频率</button>
+    <button data-metric="temp">温度</button>
+    <button data-metric="cap">当前可扛请求量</button>
+    <button data-metric="util">利用率</button>
+    <button data-metric="p99">p99 延迟</button>
+  </div>
+</header>
+
+<div class="layout">
+  <div class="canvas-wrap">
+    <canvas id="floor" width="1080" height="760"></canvas>
+    <div id="tooltip"></div>
+  </div>
+  <div class="side">
+    <div class="card">
+      <h3 id="scenario-title">—</h3>
+      <div class="controls">
+        <button id="play">▶ 播放</button>
+        <span id="clock">00:00</span>
+      </div>
+      <input type="range" id="scrub" min="0" max="0" value="0">
+      <div class="controls" style="margin-top:8px">
+        <label style="color:var(--dim)">速度</label>
+        <select id="speed" style="padding:3px 6px">
+          <option value="0.25">0.25×</option>
+          <option value="1" selected>1×</option>
+          <option value="4">4×</option>
+          <option value="16">16×</option>
+        </select>
+        <span id="status"></span>
+      </div>
+    </div>
+    <div class="card legend">
+      <h3 id="legend-title">颜色含义</h3>
+      <div class="bar"></div>
+      <div class="ticks"><span id="lg-lo">—</span><span id="lg-hi">—</span></div>
+    </div>
+    <div class="card">
+      <h3>当前帧机队状态</h3>
+      <div class="stat-grid">
+        <span class="k">平均频率</span><b id="st-freq">—</b>
+        <span class="k">平均温度</span><b id="st-temp">—</b>
+        <span class="k">热降频机器</span><b id="st-thermal">—</b>
+        <span class="k">功耗限电机器</span><b id="st-power">—</b>
+        <span class="k">p99 违规机器</span><b id="st-slo">—</b>
+        <span class="k">机房总功耗</span><b id="st-kw">—</b>
+      </div>
+    </div>
+    <div class="card">
+      <h3>布局说明</h3>
+      <div style="color:var(--dim);line-height:1.7">
+        每行 8 个机柜、每柜 8 台,共 320 台。左侧第 1 排为冷通道侧(进风 22℃),
+        向右到第 5 排进风升至 32℃。带 <b>P</b> 标记的机柜有功耗上限。
+        鼠标悬停查看单机遥测。
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

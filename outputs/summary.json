@@ -1,0 +1,102 @@
+{
+  "task1": {
+    "freq_abs_err_ghz": {
+      "max": 0.014,
+      "mean": 0.003
+    },
+    "temp_abs_err_c": {
+      "max": 0.65,
+      "mean": 0.52
+    },
+    "cap_rel_err_pct": {
+      "max": 0.3,
+      "mean": 0.0
+    },
+    "benchmark_cap_reqps": 3000.0,
+    "worst_sim_cap_reqps": 2313.0,
+    "worst_gap_pct": -22.9
+  },
+  "task2": {
+    "A_sustained_4h": {
+      "tp": 83,
+      "fp": 0,
+      "tn": 237,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "cause_accuracy_on_tp": 1.0
+    },
+    "B_diurnal_4h": {
+      "tp": 71,
+      "fp": 0,
+      "tn": 240,
+      "fn": 9,
+      "precision": 1.0,
+      "recall": 0.887,
+      "cause_accuracy_on_tp": 1.0
+    },
+    "C_short_10min": {
+      "tp": 80,
+      "fp": 0,
+      "tn": 240,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "cause_accuracy_on_tp": 1.0
+    }
+  },
+  "task3": {
+    "true_fleet_cap_p10_reqps": 2439,
+    "true_fleet_cap_median_reqps": 3000,
+    "true_fleet_cap_min_reqps": 2313,
+    "old_overestimate_vs_fleet_p10_pct": 23.0,
+    "old_overestimate_vs_fleet_min_pct": 29.7,
+    "sampled_machines": 80,
+    "sample_capped_frac": 0.2,
+    "fleet_capped_frac": 0.25,
+    "new_ramp_p10_reqps": 1873,
+    "new_ramp_guard_band_pct": 19.0,
+    "new_physical_capacity_p10_reqps": 2319,
+    "new_physical_p10_error_pct": 0.3,
+    "new_physical_per_machine_median_err_pct": 0.0,
+    "new_physical_per_machine_p90_err_pct": 0.2,
+    "recommended_protocol": {
+      "duration_s": 3600,
+      "ramp": "12 级细台阶爬升,每级保持 >= 240s(覆盖 3 个热时间常数)",
+      "sampling": "按排×限电状态分层,强制纳入限电机柜与风扇退化机器",
+      "capacity_rule": "以末段稳态实测频率按 SLO 公式折算单机容量、取样本 p10 规划;爬升扫描作为合规性交叉验证(网格档天然偏保守,落在安全侧)"
+    }
+  },
+  "task4": {
+    "fleet_sizing": {
+      "machines_naive_model": 134,
+      "machines_corrected_model": 140,
+      "extra_machines_required": 6,
+      "naive_plan_headroom_ratio": 0.964,
+      "cap_ratio_vs_naive_median": 1.0,
+      "cap_ratio_vs_naive_worst": 0.893
+    },
+    "validation": {
+      "naive_equal_share": {
+        "timeout_rate_mean": 0.0,
+        "timeout_rate_p95_window": 0.0,
+        "p99_ms_median": 2.15,
+        "p99_slo_violation_frac": 0.0278,
+        "max_concurrent_throttled": 80,
+        "throttled_at_peak": 72
+      },
+      "corrected_weighted": {
+        "timeout_rate_mean": 0.0,
+        "timeout_rate_p95_window": 0.0,
+        "p99_ms_median": 2.11,
+        "p99_slo_violation_frac": 0.0,
+        "max_concurrent_throttled": 72,
+        "throttled_at_peak": 48
+      },
+      "weighted_headroom": {
+        "peak_load_over_cap_p50": 0.697,
+        "peak_load_over_cap_p95": 0.697
+      }
+    }
+  }
+}
